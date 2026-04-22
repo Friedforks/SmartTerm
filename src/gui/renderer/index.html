@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AiTerm</title>
+    <link rel="stylesheet" href="../../../node_modules/@xterm/xterm/css/xterm.css" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell" id="appShell">
+      <button id="floatingShowSidebarButton" class="floating-sidebar-button" type="button" title="Show chats" hidden>Chats</button>
+      <aside class="chats-region" id="chatsRegion">
+        <header class="chats-header">
+          <h2>Chats</h2>
+          <div class="chats-actions">
+            <button id="newChatButton" class="icon-button" type="button" title="New chat">+</button>
+            <button id="collapseSidebarButton" class="icon-button" type="button" title="Hide chats">«</button>
+          </div>
+        </header>
+        <div id="chatsList" class="chats-list"></div>
+      </aside>
+      <div class="panel-divider panel-divider-left" id="dividerLeft" title="Drag to resize"></div>
+      <section class="terminal-region">
+        <header class="topbar">
+          <button id="showSidebarButton" class="icon-button chevron-button" type="button" title="Show chats" hidden>»</button>
+          <div class="tab-bar" id="tabBar"></div>
+          <div class="tab-actions">
+            <button id="newTabButton" class="icon-button" type="button" title="New tab">+</button>
+            <div id="newTabMenu" class="popover" hidden></div>
+            <span id="modelLabel">loading…</span>
+          </div>
+        </header>
+        <div id="sshSuggestionBanner" class="ssh-suggestion" hidden>
+          <div class="ssh-suggestion-text" id="sshSuggestionText"></div>
+          <div class="ssh-suggestion-actions">
+            <button id="sshSuggestionSave" type="button">Save profile</button>
+            <button id="sshSuggestionDismiss" type="button" class="secondary-button">Dismiss</button>
+          </div>
+        </div>
+        <div class="terminal-stack" id="terminalStack"></div>
+      </section>
+      <div class="panel-divider panel-divider-right" id="dividerRight" title="Drag to resize"></div>
+      <aside class="chat-region">
+        <header class="chat-header">
+          <div class="chat-title-group">
+            <strong id="chatTitle">Chat</strong>
+            <form id="renameChatForm" class="rename-chat-form" hidden>
+              <input id="renameChatInput" type="text" />
+              <button type="submit">Save</button>
+              <button id="cancelRenameChat" type="button" class="secondary-button">Cancel</button>
+            </form>
+            <button id="renameChatButton" class="icon-button" type="button" title="Rename">Rename</button>
+          </div>
+          <div class="chat-actions">
+            <span id="keyStatus">checking keys…</span>
+            <button id="deleteChatButton" class="icon-button" type="button" title="Delete chat">Delete</button>
+            <button id="settingsButton" class="icon-button" type="button" title="Settings">Settings</button>
+          </div>
+        </header>
+        <div id="messages" class="messages"></div>
+        <form id="chatForm" class="chat-form">
+          <textarea id="prompt" rows="4" placeholder="Ask about the terminal, an error, or what to do next"></textarea>
+          <button type="submit">Ask</button>
+        </form>
+      </aside>
+    </main>
+    <dialog id="settingsDialog" class="settings-dialog">
+      <form id="settingsForm" method="dialog" class="settings-panel">
+        <header class="settings-header">
+          <h2>Settings</h2>
+          <button id="closeSettings" class="icon-button" type="button" title="Close">Close</button>
+        </header>
+        <div class="settings-tabs" role="tablist">
+          <button type="button" class="settings-tab active" data-settings-pane="general">General</button>
+          <button type="button" class="settings-tab" data-settings-pane="terminal">Terminal</button>
+          <button type="button" class="settings-tab" data-settings-pane="ssh">SSH Profiles</button>
+        </div>
+
+        <section class="settings-pane active" data-settings-pane="general">
+          <label>
+            <span>Provider</span>
+            <select id="providerSelect">
+              <option value="openai">OpenAI</option>
+              <option value="anthropic">Anthropic</option>
+            </select>
+          </label>
+          <label>
+            <span>Model</span>
+            <input id="modelInput" type="text" spellcheck="false" placeholder="gpt-4.1-mini" />
+          </label>
+          <label>
+            <span>Approval Mode</span>
+            <select id="approvalSelect">
+              <option value="ask">Ask every command</option>
+              <option value="balanced">Balanced (auto-allow read-only)</option>
+              <option value="full-auto">Full Auto</option>
+              <option value="locked">Locked (no commands)</option>
+            </select>
+          </label>
+          <label>
+            <span>OpenAI API Key</span>
+            <input id="openaiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="sk-..." />
+          </label>
+          <label>
+            <span>Anthropic API Key</span>
+            <input id="anthropicKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-..." />
+          </label>
+          <p class="settings-note">Keys are saved under ~/.aiterm/secrets.json with 0600 perms. Masked values are preserved unless you type a new one.</p>
+        </section>
+
+        <section class="settings-pane" data-settings-pane="terminal">
+          <label>
+            <span>Font Family</span>
+            <select id="terminalFontFamily">
+              <option value='Menlo, Monaco, "Courier New", monospace'>Menlo</option>
+              <option value='"SF Mono", Menlo, Monaco, "Courier New", monospace'>SF Mono</option>
+              <option value='"JetBrains Mono", Menlo, Monaco, "Courier New", monospace'>JetBrains Mono</option>
+              <option value='"Fira Code", Menlo, Monaco, "Courier New", monospace'>Fira Code</option>
+              <option value='"Cascadia Code", Menlo, Monaco, "Courier New", monospace'>Cascadia Code</option>
+              <option value='"Courier New", monospace'>Courier New</option>
+            </select>
+          </label>
+          <div class="settings-grid">
+            <label>
+              <span>Font Size</span>
+              <input id="terminalFontSize" type="number" min="10" max="28" step="1" />
+            </label>
+            <label>
+              <span>Line Height</span>
+              <input id="terminalLineHeight" type="number" min="1" max="2" step="0.05" />
+            </label>
+          </div>
+          <label class="checkbox-row">
+            <input id="terminalLineWrap" type="checkbox" />
+            <span>Wrap long lines (uncheck to scroll horizontally)</span>
+          </label>
+          <label>
+            <span>Unwrapped width (columns)</span>
+            <input id="terminalUnwrapCols" type="number" min="80" max="1000" step="10" />
+          </label>
+        </section>
+
+        <section class="settings-pane" data-settings-pane="ssh">
+          <div class="ssh-toolbar">
+            <button id="sshNewButton" type="button" class="secondary-button">Add SSH profile</button>
+          </div>
+          <div id="sshList" class="ssh-list"></div>
+          <div id="sshEditor" class="ssh-editor" hidden>
+            <input id="sshId" type="hidden" />
+            <label>
+              <span>Name</span>
+              <input id="sshName" type="text" placeholder="prod-box" />
+            </label>
+            <div class="settings-grid">
+              <label>
+                <span>Host</span>
+                <input id="sshHost" type="text" placeholder="example.com" />
+              </label>
+              <label>
+                <span>Port</span>
+                <input id="sshPort" type="number" min="1" max="65535" placeholder="22" />
+              </label>
+            </div>
+            <label>
+              <span>User</span>
+              <input id="sshUser" type="text" placeholder="ubuntu" />
+            </label>
+            <label>
+              <span>Identity file (SSH key — enables passwordless login)</span>
+              <div class="input-with-button">
+                <input id="sshIdentity" type="text" placeholder="~/.ssh/id_ed25519" />
+                <button id="sshBrowseIdentity" type="button" class="secondary-button">Browse…</button>
+              </div>
+            </label>
+            <label>
+              <span>Password (optional; only used if no key file. Stored in plain text in your config.)</span>
+              <input id="sshPassword" type="password" autocomplete="off" spellcheck="false" placeholder="leave blank to type at the prompt" />
+            </label>
+            <label>
+              <span>Extra ssh args (space separated, optional)</span>
+              <input id="sshExtraArgs" type="text" placeholder="-A -J jump.example.com" />
+            </label>
+            <label>
+              <span>Startup command (optional; runs on remote)</span>
+              <input id="sshStartup" type="text" placeholder="exec $SHELL -l" />
+            </label>
+            <div class="ssh-editor-actions">
+              <button id="sshCancel" type="button" class="secondary-button">Cancel</button>
+              <button id="sshSave" type="button">Save profile</button>
+            </div>
+          </div>
+        </section>
+
+        <footer class="settings-footer">
+          <button id="cancelSettings" type="button" class="secondary-button">Close</button>
+          <button type="submit">Save General &amp; Terminal</button>
+        </footer>
+      </form>
+    </dialog>
+    <script src="../../../node_modules/@xterm/xterm/lib/xterm.js"></script>
+    <script src="../../../node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
+    <script src="../../../node_modules/marked/lib/marked.umd.js"></script>
+    <script src="../../../node_modules/dompurify/dist/purify.min.js"></script>
+    <script src="./renderer.js"></script>
+  </body>
+</html>

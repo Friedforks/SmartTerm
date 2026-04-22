@@ -1,0 +1,75 @@
+{
+  "name": "aiterm",
+  "version": "1.0.0",
+  "description": "A multi-provider AI terminal with persistent shell context.",
+  "type": "module",
+  "main": "dist/gui/main.js",
+  "bin": {
+    "aiterm": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/index.ts",
+    "debug": "node --inspect --import tsx src/index.ts",
+    "debug:brk": "node --inspect-brk --import tsx src/index.ts",
+    "gui": "npm run build && electron dist/gui/main.js",
+    "pack": "npm run build && electron-builder --dir",
+    "dist:mac": "npm run build && electron-builder --mac dmg zip",
+    "dist:mac:clean": "rm -rf release && xattr -cr . 2>/dev/null; xattr -cr ~/Library/Caches/electron 2>/dev/null; xattr -cr ~/Library/Application\\ Support/electron 2>/dev/null; npm run dist:mac",
+    "postinstall": "node scripts/ensure-node-pty-helper.cjs",
+    "start": "node dist/index.js start",
+    "doctor": "node dist/index.js doctor",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "commander": "^12.1.0",
+    "dompurify": "^3.4.1",
+    "marked": "^18.0.2",
+    "node-pty": "^1.1.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.10",
+    "electron-builder": "^26.8.1",
+    "tsx": "^4.21.0",
+    "typescript": "^5.5.3",
+    "vitest": "^4.1.5",
+    "electron": "^41.2.2"
+  },
+  "private": true,
+  "build": {
+    "appId": "com.aiterm.desktop",
+    "productName": "AiTerm",
+    "directories": {
+      "output": "release"
+    },
+    "afterPack": "./scripts/strip-xattrs.cjs",
+    "files": [
+      "dist/**/*",
+      "src/gui/renderer/**/*",
+      "node_modules/@xterm/**/*",
+      "node_modules/dompurify/**/*",
+      "node_modules/marked/**/*",
+      "node_modules/node-pty/**/*",
+      "node_modules/zod/**/*",
+      "node_modules/commander/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "node_modules/node-pty/**/*"
+    ],
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "hardenedRuntime": false,
+      "identity": null
+    }
+  },
+  "author": "Friedforks"
+}
