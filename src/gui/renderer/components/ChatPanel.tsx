@@ -236,9 +236,10 @@ export function ChatPanel({ activeChat, status, onCollapse, onChatsRefresh }: Pr
     <aside
       className="chat-region"
       style={{
-        display: "flex",
-        flexDirection: "column",
+        display: "grid",
+        gridTemplateRows: "auto minmax(0, 1fr) auto auto",
         width: "100%",
+        height: "100%",
         minHeight: 0,
         minWidth: 0,
         overflow: "hidden",
@@ -256,6 +257,7 @@ export function ChatPanel({ activeChat, status, onCollapse, onChatsRefresh }: Pr
           borderBottom: `1px solid ${tokens.colorNeutralStroke2}`,
           flexWrap: "wrap",
           rowGap: 6,
+          flexShrink: 0,
         }}
       >
         <div className="chat-title-group" style={{ flex: "1 1 auto", minWidth: 0, display: "flex", alignItems: "center", gap: 6 }}>
@@ -397,6 +399,7 @@ export function ChatPanel({ activeChat, status, onCollapse, onChatsRefresh }: Pr
         className="messages"
         style={{
           flex: "1 1 auto",
+          minHeight: 0,
           overflowY: "auto",
           overflowX: "hidden",
           padding: 12,
@@ -439,6 +442,7 @@ export function ChatPanel({ activeChat, status, onCollapse, onChatsRefresh }: Pr
           gap: 8,
           padding: "6px 12px 0",
           minWidth: 0,
+          flexShrink: 0,
           overflow: "hidden",
           background: tokens.colorNeutralBackground2,
           color: tokens.colorNeutralForeground3,
@@ -465,9 +469,11 @@ export function ChatPanel({ activeChat, status, onCollapse, onChatsRefresh }: Pr
         onSubmit={(event) => { event.preventDefault(); void submit(); }}
         style={{
           display: "flex",
+          alignItems: "stretch",
           gap: 8,
           padding: 12,
           minWidth: 0,
+          flexShrink: 0,
           overflow: "hidden",
           background: tokens.colorNeutralBackground2,
         }}
@@ -480,13 +486,19 @@ export function ChatPanel({ activeChat, status, onCollapse, onChatsRefresh }: Pr
           onChange={(_, data) => setPrompt(data.value)}
           onKeyDown={handlePromptKeyDown}
           placeholder="Ask about the terminal, an error, or what to do next"
-          style={{ flex: "1 1 auto", minWidth: 0 }}
+          style={{
+            flex: "1 1 auto",
+            minWidth: 0,
+            minHeight: 68,
+            maxHeight: 132,
+          }}
         />
         <Button
           type="submit"
           appearance="primary"
           icon={<Send24Filled />}
           disabled={busy || !prompt.trim()}
+          style={{ flex: "0 0 auto", minWidth: 86 }}
         >
           Ask
         </Button>

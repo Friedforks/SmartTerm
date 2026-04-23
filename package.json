@@ -19,8 +19,10 @@
     "gui": "npm run build && electron dist/gui/main.js",
     "pack": "npm run build && node scripts/run-electron-builder.cjs --dir",
     "dist:mac": "npm run build && node scripts/run-electron-builder.cjs --mac dmg zip",
+    "dist:linux": "npm run build && node scripts/run-electron-builder.cjs --linux AppImage tar.gz --x64 --arm64",
     "dist:win": "npm run build && node scripts/run-electron-builder.cjs --win nsis zip --x64",
     "dist:win:dir": "npm run build && node scripts/run-electron-builder.cjs --win dir --x64",
+    "dist:all": "npm run build && node scripts/run-electron-builder.cjs --mac dmg zip --linux AppImage tar.gz --x64 --arm64",
     "dist:mac:clean": "rm -rf release && xattr -cr . 2>/dev/null; xattr -cr ~/Library/Caches/electron 2>/dev/null; xattr -cr ~/Library/Application\\ Support/electron 2>/dev/null; npm run dist:mac",
     "postinstall": "node scripts/ensure-node-pty-helper.cjs",
     "start": "node dist/index.js start",
@@ -94,6 +96,16 @@
         "zip"
       ],
       "icon": "build-resources/icon.ico"
+    },
+    "linux": {
+      "category": "Development",
+      "icon": "build-resources/icon.png",
+      "target": [
+        { "target": "AppImage", "arch": ["x64", "arm64"] },
+        { "target": "tar.gz", "arch": ["x64", "arm64"] }
+      ],
+      "synopsis": "Multi-provider AI terminal with persistent shell context",
+      "description": "Electron-based terminal with an embedded AI assistant that can read the terminal and propose commands, with multi-tab local + SSH shells."
     }
   },
   "author": "Friedforks"

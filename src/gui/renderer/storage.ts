@@ -107,3 +107,31 @@ export function clampNumber(value: number, min: number, max: number, fallback: n
   if (!Number.isFinite(value)) return fallback;
   return Math.min(max, Math.max(min, value));
 }
+
+// Powerline / Nerd-Font glyphs (  ±   etc.) aren't in Menlo / SF Mono /
+// Fira Code. We bundle a symbols-only Nerd Font (registered in styles.css
+// as "AiTerm Nerd Symbols") so these glyphs render on ANY machine, then
+// also list common system-installed Nerd Font families as additional
+// fallbacks. Safe to append even if the user's stack already mentions one.
+const NERD_FONT_FALLBACKS = [
+  '"AiTerm Nerd Symbols"',
+  '"MesloLGS NF"',
+  '"JetBrainsMono Nerd Font Mono"',
+  '"JetBrainsMono Nerd Font"',
+  '"JetBrainsMonoNL Nerd Font Mono"',
+  '"JetBrainsMonoNL Nerd Font"',
+  '"Hack Nerd Font Mono"',
+  '"Hack Nerd Font"',
+  '"FiraCode Nerd Font Mono"',
+  '"FiraCode Nerd Font"',
+  '"SauceCodePro Nerd Font Mono"',
+  '"SauceCodePro Nerd Font"',
+  '"Symbols Nerd Font Mono"',
+  '"Symbols Nerd Font"',
+  '"Apple Color Emoji"',
+].join(", ");
+
+export function withNerdFontFallbacks(fontFamily: string): string {
+  const trimmed = fontFamily.trim().replace(/,\s*$/, "");
+  return `${trimmed}, ${NERD_FONT_FALLBACKS}`;
+}

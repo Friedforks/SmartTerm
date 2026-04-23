@@ -1,10 +1,23 @@
 /* Global resets + xterm tweaks. The rest of the visual language comes from
    Fluent UI tokens applied inline in the React components. */
 
+/* Bundled Nerd-Font-only fallback — a symbols-only TTF (SIL OFL 1.1) used
+   as a glyph fallback AFTER the user's primary monospace font, so Powerline
+   and Nerd Font icons (  ±   etc.) render regardless of which
+   fonts are installed on the user's system. */
+@font-face {
+  font-family: "AiTerm Nerd Symbols";
+  src: url("./fonts/SymbolsNerdFontMono-Regular.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
 html, body, #root {
   height: 100%;
   margin: 0;
   padding: 0;
+  overflow: hidden;
 }
 
 body {
@@ -15,6 +28,31 @@ body {
 
 * {
   box-sizing: border-box;
+}
+
+.messages {
+  min-height: 0;
+  max-width: 100%;
+  contain: layout;
+}
+
+.message {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.tool-card {
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.chat-form {
+  max-width: 100%;
+}
+
+.chat-textarea textarea {
+  resize: none;
 }
 
 /* Let <kbd>, <code>, <pre> inside message bubbles feel native. */
@@ -110,6 +148,7 @@ body.aiterm-resizing .panel-faded {
 }
 
 .messages > * {
+  flex-shrink: 0;
   animation: message-enter 150ms ease both;
 }
 

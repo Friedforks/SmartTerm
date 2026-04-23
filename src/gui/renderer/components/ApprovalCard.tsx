@@ -34,6 +34,9 @@ export function ApprovalCard({ request, onResolved }: Props) {
         padding: "8px 12px",
         marginBottom: 8,
         fontSize: 12,
+        maxWidth: "100%",
+        minWidth: 0,
+        overflow: "hidden",
       }}
     >
       <div style={{ fontWeight: 600, marginBottom: 4 }}>Run this command?</div>
@@ -42,9 +45,9 @@ export function ApprovalCard({ request, onResolved }: Props) {
           {request.reason}
         </div>
       ) : null}
-      <div style={{ display: "flex", alignItems: "flex-start", gap: 6, marginBottom: 6 }}>
+      <div style={{ display: "flex", alignItems: "flex-start", gap: 6, marginBottom: 6, minWidth: 0 }}>
         <span style={{ color: tokens.colorNeutralForeground3 }}>$</span>
-        <code style={{ whiteSpace: "pre-wrap", wordBreak: "break-all", flex: 1 }}>
+        <code style={{ whiteSpace: "pre-wrap", wordBreak: "break-all", flex: 1, minWidth: 0 }}>
           {request.command || "(empty command)"}
         </code>
       </div>

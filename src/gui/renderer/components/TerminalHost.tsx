@@ -6,7 +6,7 @@ import { Terminal } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
 import "@xterm/xterm/css/xterm.css";
 import { aiterm } from "../bridge";
-import type { TerminalFontSettings } from "../storage";
+import { withNerdFontFallbacks, type TerminalFontSettings } from "../storage";
 import { xtermThemeFor, type ThemeMode } from "../theme";
 
 interface Props {
@@ -37,7 +37,7 @@ export function TerminalHost({ tabId, active, font, themeMode, layoutVersion, on
     const terminal = new Terminal({
       cursorBlink: true,
       convertEol: true,
-      fontFamily: font.fontFamily,
+      fontFamily: withNerdFontFallbacks(font.fontFamily),
       fontSize: font.fontSize,
       lineHeight: font.lineHeight,
       theme: xtermThemeFor(themeMode),
@@ -108,7 +108,7 @@ export function TerminalHost({ tabId, active, font, themeMode, layoutVersion, on
   useEffect(() => {
     const binding = bindingRef.current;
     if (!binding) return;
-    binding.terminal.options.fontFamily = font.fontFamily;
+    binding.terminal.options.fontFamily = withNerdFontFallbacks(font.fontFamily);
     binding.terminal.options.fontSize = font.fontSize;
     binding.terminal.options.lineHeight = font.lineHeight;
     binding.terminal.options.theme = xtermThemeFor(themeMode);

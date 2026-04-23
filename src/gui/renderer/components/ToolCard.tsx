@@ -34,6 +34,9 @@ export function ToolCard({ state }: Props) {
         padding: "8px 12px",
         marginBottom: 8,
         fontSize: 12,
+        maxWidth: "100%",
+        minWidth: 0,
+        overflow: "hidden",
       }}
     >
       {state.reason ? (
@@ -41,9 +44,9 @@ export function ToolCard({ state }: Props) {
           {state.reason}
         </div>
       ) : null}
-      <div style={{ display: "flex", alignItems: "flex-start", gap: 6, marginBottom: 6 }}>
+      <div style={{ display: "flex", alignItems: "flex-start", gap: 6, marginBottom: 6, minWidth: 0 }}>
         <span style={{ color: tokens.colorNeutralForeground3 }}>$</span>
-        <code style={{ whiteSpace: "pre-wrap", wordBreak: "break-all", flex: 1 }}>
+        <code style={{ whiteSpace: "pre-wrap", wordBreak: "break-all", flex: 1, minWidth: 0 }}>
           {state.command || "(empty command)"}
         </code>
       </div>
@@ -93,6 +96,7 @@ function ToolResultBody({ state }: { state: ToolCardState }) {
             padding: "6px 8px",
             borderRadius: tokens.borderRadiusSmall,
             maxHeight: 260,
+            maxWidth: "100%",
             overflow: "auto",
             fontSize: 11,
             margin: 0,

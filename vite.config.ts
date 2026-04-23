@@ -24,6 +24,14 @@ export default defineConfig({
         __dirname,
         "node_modules/@fluentui/react-motion-components-preview/lib/index.js"
       ),
+      "@emotion/hash": path.resolve(
+        __dirname,
+        "node_modules/@emotion/hash/dist/emotion-hash.esm.js"
+      ),
+      "rtl-css-js/core": path.resolve(
+        __dirname,
+        "node_modules/rtl-css-js/dist/esm/core.js"
+      ),
       marked: path.resolve(__dirname, "node_modules/marked/lib/marked.esm.js"),
       dompurify: path.resolve(__dirname, "node_modules/dompurify/dist/purify.es.mjs"),
     },
@@ -34,6 +42,9 @@ export default defineConfig({
     sourcemap: true,
     target: "chrome124",
     rollupOptions: {
+      // Cap concurrent file reads — Fluent UI pulls in hundreds of modules
+      // and macOS' system-wide file-table can overflow (ENFILE) on default.
+      maxParallelFileOps: 32,
       output: {
         manualChunks(id) {
           if (!id.includes("node_modules")) {
