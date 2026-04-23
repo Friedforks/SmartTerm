@@ -1026,12 +1026,13 @@ async function resolveTabCwd(tab: TabRecord): Promise<string> {
 }
 
 function rendererIndexPath(): string {
-  // dist/gui/main.js -> project root -> src/gui/renderer/index.html
-  const fromDist = path.resolve(__dirname, "..", "..", "src", "gui", "renderer", "index.html");
+  // __dirname is .../dist/gui when the main process runs.
+  // Vite emits the built renderer to dist/gui/renderer/index.html.
+  const fromDist = path.resolve(__dirname, "renderer", "index.html");
   if (!app.isPackaged) {
     return fromDist;
   }
-  return path.join(app.getAppPath(), "src", "gui", "renderer", "index.html");
+  return path.join(app.getAppPath(), "dist", "gui", "renderer", "index.html");
 }
 
 function initialShellCwd(): string {

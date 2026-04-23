@@ -170,6 +170,37 @@ npx electron-builder install-app-deps
 **The terminal shows a phantom blank prompt when switching tabs**
 Should be fixed — see `src/gui/main.ts`'s no-op `terminal:ready` handler. If you forked from an older commit, the handler was writing a `\r` on every tab switch.
 
+## Roadmap / TODO
+
+### Providers & integrations
+- [ ] **More LLM providers** — Google Gemini, xAI Grok, Azure OpenAI, DeepSeek, local models via Ollama / llama.cpp.
+- [ ] **MCP (Model Context Protocol) support** — plug third-party tool servers into the agent (databases, GitHub, Jira, filesystems).
+- [ ] **Plugin system** — third-party extensions that can register commands, providers, UI panels, and agent tools.
+
+### Agent capabilities
+- [ ] **First-class file edits with diff preview** — the agent can propose edits to files (not just run shell commands), shown as a reviewable diff before apply.
+- [ ] **Automatic git context** — inject current branch, uncommitted diff, and recent commits into the agent context when inside a repo.
+- [ ] **@-mentions for files and symbols** — type `@path/to/file.ts` or `@functionName` in chat to pull content into context.
+- [ ] **Project-scoped config** — `.aiterm/config.json` in the repo overrides user config (pin provider/model/system prompt per project).
+- [ ] **Custom system prompts / personas** — saved presets you can attach per chat or per project (reviewer, debugger, SRE, etc.).
+
+### Terminal UX
+- [ ] **Split panes within a tab** — tmux-style horizontal/vertical splits, useful for server + logs side-by-side.
+- [ ] **Shell integration** — capture exit codes, command timing, and mark prompts in the buffer (à la iTerm2) so the agent can reason about what succeeded.
+- [ ] **Persistent command history search** — fuzzy-search across all past sessions, not just the current shell's history.
+- [ ] **Snippets / command templates** — save parameterized commands and invoke them with variables.
+- [ ] **UI improvements** — polish the three-pane layout, tab drag-and-drop, resizable panes, better chat rendering (code blocks, diffs, tables).
+- [ ] **Light theme** — themeable color tokens (currently dark-only); follow system `prefers-color-scheme` by default.
+- [ ] **Keybinding customization** — remap shortcuts for new-tab, switch-tab, send-to-chat, approve-command, etc.
+
+### Persistence & observability
+- [ ] **Token and cost tracking** — running total per chat / per day, per provider, with a configurable budget cap.
+- [ ] **Export chat to Markdown** — share a session as a readable transcript with embedded terminal output.
+- [ ] **Session recording & replay** — capture a terminal + chat session and scrub through it (great for bug reports and docs).
+- [ ] **Long-chat compaction** — auto-summarize older turns to keep the window healthy on long sessions.
+
+Contributions welcome for any of the above — open an issue first to discuss scope.
+
 ## License
 
 Private / unlicensed unless specified otherwise in this repository.

@@ -84,7 +84,7 @@ const RUN_BASH_TOOL: AgentTool = {
 
 export async function runAgentTurn(input: AgentTurnInput): Promise<AgentTurnResult> {
   const provider = selectProvider(input.config.defaultProvider, input.apiKeys);
-  const systemPrompt = buildSystemPrompt(input);
+  const systemPrompt = buildSystemPrompt(input, provider.name);
   const history: AgentMessage[] = [...input.history, { role: "user", content: input.userMessage }];
   const maxRounds = input.maxRounds ?? 8;
 
@@ -197,13 +197,14 @@ function selectProvider(preferred: AppConfig["defaultProvider"], apiKeys: { open
   return createMockProvider();
 }
 
-function buildSystemPrompt(input: AgentTurnInput): string {
+function buildSystemPrompt(input: AgentTurnInput, activeProvider: ProviderName): string {
   const recent = input.recentMainShellOutput.trim();
 
   const isRemote = input.cwd === "(remote)";
 
   return [
     "You are AiTerm, an AI agent embedded in a developer terminal application.",
+    `Current LLM provider/model: ${activeProvider} / ${input.config.defaultModel}. If the user asks what model or provider you are using, answer with this provider and model instead of saying you cannot tell.`,
     "Commands you issue via `run_bash` execute in the user's currently active terminal tab, so the user sees the live output (and any prompts, errors, progress bars) as you work. Your tool_result payload contains the same output with shell-internal markers stripped.",
     isRemote
       ? "The active tab is an SSH session — your commands run on the remote host. The local filesystem is NOT accessible here. Run `pwd` if you need to confirm the remote working directory; do not assume a local path."

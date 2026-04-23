@@ -5,8 +5,8 @@
  * with "resource fork, Finder information, or similar detritus not allowed".
  * Plain `xattr -cr` only clears extended attributes, but the detritus can also
  * be an inline resource fork or AppleDouble data. `ditto --norsrc --noextattr
- * --noacl` copies a tree and strips all of the above, producing a clean bundle
- * that codesign will accept.
+ * --noacl --noqtn --nopersistRootless` copies a tree and strips all of the
+ * above, producing a clean bundle that codesign will accept.
  *
  * Run order: xattr -cr first (cheap, covers most cases), then ditto-copy the
  * whole app bundle over itself to scrub anything xattr can't reach.
@@ -51,7 +51,16 @@ module.exports = async function afterPack(context) {
   const cleanPath = path.join(appOutDir, `${productFilename}.app.clean`);
   try { fs.rmSync(cleanPath, { recursive: true, force: true }); } catch { /* ignore */ }
 
-  const dittoOk = run("ditto", ["--norsrc", "--noextattr", "--noacl", appPath, cleanPath]);
+  const dittoOk = run("ditto", [
+    "--norsrc",
+    "--noextattr",
+    "--noqtn",
+    "--noacl",
+    "--nopersistRootless",
+    "--noclone",
+    appPath,
+    cleanPath,
+  ]);
   if (!dittoOk) {
     console.warn("[strip-xattrs] ditto failed; leaving original bundle in place");
     try { fs.rmSync(cleanPath, { recursive: true, force: true }); } catch { /* ignore */ }
@@ -63,7 +72,7 @@ module.exports = async function afterPack(context) {
     fs.renameSync(cleanPath, appPath);
     // One more xattr sweep on the replaced bundle for good measure.
     run("xattr", ["-cr", appPath]);
-    console.log(`[strip-xattrs] scrubbed ${appPath} with ditto --norsrc --noextattr --noacl`);
+    console.log(`[strip-xattrs] scrubbed ${appPath} with ditto metadata-stripping options`);
   } catch (err) {
     console.warn(`[strip-xattrs] failed to swap cleaned bundle: ${err?.message || err}`);
   }
