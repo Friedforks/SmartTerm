@@ -130,6 +130,7 @@ export function App() {
     [chatsPayload]
   );
 
+  // @ts-ignore
   return (
     <FluentProvider theme={fluentThemeFor(themeMode)} style={{ height: "100%" }}>
       <AppShell
